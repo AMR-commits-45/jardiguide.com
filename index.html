@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jardiguide</title>
+<meta name="claude:search" content="Jardiguide : maquette cliquable d'une borne tablette pour rayon jardin qui aide à choisir une tondeuse : robot (filaire ou sans fil), poussée, autotractée ou autoportée. Une première question oriente vers le bon type. Le client tape son adresse, l'analyse de la vue aérienne calcule la pelouse, la pente et les arbres, ou il dessine sa pelouse sur une vue du jardin, répond à des questions illustrées (arbres, pente, zones, réseau, fil, budget) et obtient les modèles les plus adaptés parmi ceux référencés par le magasin. Les modèles proposés sont des Worx, Husqvarna, Mova, Ecovacs, Segway Navimow et Sunseeker. Sous les trois meilleurs, une liste montre les autres modèles compatibles. Un mode vendeur ajoute une explication pour chaque modèle écarté, une formation et un écran de référencement par enseigne. Ressemble à un configurateur ou un quiz produit en magasin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7ef,#0f1a12);--card:light-dark(#ffffff,#18261b);--ink:light-dark(#13241a,#eef4ea);--mute:light-dark(#566a5c,#a8b8aa);
+--g:light-dark(#1f6b3a,#2f8a4e);--g2:light-dark(#e3f1dd,#21402a);--acc:#ff8a1f;--line:light-dark(#d5e2cf,#2c4232);--sky:light-dark(#d8ecf7,#1a2c38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:20px}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 18px;background:var(--card);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:#1d1305;font-weight:600}
+.ghost{background:transparent;border:2px solid var(--line)}
+header{background:var(--g);color:#fff;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px max(3vw,16px)}
+header .brand{font-family:Outfit;font-weight:700;font-size:20px;display:flex;gap:10px;align-items:center;margin-right:auto}
+header .store{background:rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font-size:14px}
+header nav{display:flex;gap:6px;flex-wrap:wrap}
+header nav button{background:transparent;color:#fff;min-height:44px;padding:8px 14px}
+header nav button[aria-pressed=true]{background:#fff;color:var(--g);font-weight:600}
+main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(3vw,16px) 40px}
+.note{font-size:13px;color:var(--mute)}
+.prog{display:flex;gap:6px;margin:0 0 18px}
+.prog i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.prog i.on{background:var(--g)}
+.prog i.cur{background:var(--acc)}
+.q{display:grid;gap:18px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:14px}
+.opt{display:grid;gap:8px;text-align:left;padding:16px;border:3px solid transparent;background:var(--card);box-shadow:0 2px 0 var(--line)}
+.opt svg{width:100%;height:auto;border-radius:10px;background:var(--sky)}
+.opt b{font-family:Outfit;font-size:19px}
+.opt span{color:var(--mute);font-size:14px}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--g2)}
+.nav{display:flex;gap:12px;justify-content:space-between;margin-top:22px;flex-wrap:wrap}
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+.map{background:var(--card);border-radius:18px;padding:10px;position:relative}
+.map svg{width:100%;height:auto;display:block;border-radius:12px;touch-action:none;cursor:crosshair}
+.panel{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:12px}
+.big{font-family:Outfit;font-size:clamp(40px,6vw,64px);font-weight:700;color:var(--g);line-height:1}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1 1 auto}
+input[type=number]{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);padding:8px 12px;background:var(--bg);color:var(--ink);font-size:18px}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;min-height:60vh}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero p{font-size:18px;color:var(--mute);max-width:46ch}
+.hero .cta{font-size:22px;padding:18px 30px;border-radius:18px;margin-top:10px}
+.res{display:grid;gap:16px}
+.prod{display:grid;grid-template-columns:150px minmax(0,1fr) 190px;gap:18px;background:var(--card);border-radius:18px;padding:16px;align-items:start}
+.prod.top{border:3px solid var(--acc)}
+@media(max-width:760px){.prod{grid-template-columns:100px minmax(0,1fr)}.prod .act{grid-column:1/-1}}
+.prod .pr{font-family:Outfit;font-size:28px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--g2)}
+.chips span.w{background:light-dark(#ffe6cc,#4a2f12)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--g)}
+.act{display:grid;gap:8px}
+.qr{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute)}
+.qr svg{width:56px;height:56px;flex:none}
+.recap{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.recap button{min-height:36px;padding:6px 12px;font-size:14px;background:var(--card);border:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}
+.card{background:var(--card);border-radius:18px;padding:20px;display:grid;gap:10px;align-content:start}
+.card ul{margin:0;padding-left:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+th{font-family:Outfit;font-weight:600}
+td.c,th.c{text-align:center}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--g)}
+.empty{background:var(--card);border-radius:18px;padding:24px}
+@media (prefers-reduced-motion:no-preference){.opt,.prod{transition:transform .15s}.opt:active{transform:scale(.98)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="12" width="28" height="14" rx="7" fill="#fff"/><rect x="8" y="8" width="14" height="8" rx="4" fill="#ffb35c"/><circle cx="10" cy="27" r="4" fill="#0d2a17"/><circle cx="25" cy="27" r="4" fill="#0d2a17"/></svg>Jardiguide</div>
+  <div class="store" id="storeLbl"></div>
+  <nav id="tabs"></nav>
+</header>
+<main id="app"></main>
+<script>
+{
+const STORES={lm:'Leroy Merlin',casto:'Castorama'};
+const NAV={fil:'Fil périphérique',rtk:'RTK avec antenne',nrtk:'RTK réseau (4G)',vision:'Caméra / vision',lidar:'LiDAR (laser)',rtkv:'RTK + capteurs'};
+// Catalogue relevé sur leroymerlin.fr et castorama.fr le 21/12/2026. Prix et caractéristiques à valider avec les enseignes.
+// s : prix par enseigne. mp : vendu par un partenaire (marketplace) et non par l'enseigne. net : a besoin de la 4G ou du cloud.
+// Système de tonte (vocabulaire Leroy Merlin) : aléatoire ou lignes droites. Vérifié sur fiche pour Automower 310 Mark II et Mova LiDAX ; déduit pour les autres.
+const MOW={'85422247':'aleatoire','85717690':'aleatoire','73626258':'aleatoire'};
+const mow=p=>MOW[p.id]||(p.nav==='fil'?'aleatoire':'lignes');
+// Informations relevées sur les fiches leroymerlin.fr le 21/12/2026 (lames Automower : site constructeur, à confirmer). Les cases vides restent à compléter avec les marques.
+const LEG={
+'91664784':{rep:8.9,pd:10,eco:3.88},
+'98300610':{rep:9.1,pd:10,eco:3.88,blades:6},
+'95454079':{rep:9,pd:10,eco:3.88,blades:'3 (constructeur, à confirmer)'},
+'95454078':{rep:9,pd:10,eco:3.88,blades:'3 (constructeur, à confirmer)'},
+'95326025':{rep:8.9,pd:10,eco:3.88,blades:'3 (constructeur, à confirmer)'},
+'85422247':{rep:8.7,pd:10,eco:3.02,blades:18,gc:'2 ans + 1 an sous conditions'},
+'85717690':{rep:8.7,pd:10,eco:3.02,blades:9,gc:'2 ans + 1 an si enregistrement sous 30 jours'},
+'73626258':{rep:9.3,pd:10,eco:3.04,blades:6,gc:'5 ans constructeur'},
+'98169228':{rep:8.6,pd:10,blades:6,gc:'2 ans, 3 ans avec enregistrement'},
+'97086531':{rep:8.6,pd:10,eco:2.08,blades:3,gc:'3 ans constructeur'},
+'97396197':{rep:9.4,pd:5,eco:4.92,gc:'3 ans constructeur'},
+'97396196':{rep:9.1,pd:5,eco:4.02,gc:'3 ans constructeur'},
+'78393113':{rep:8,pd:5,blades:3,gc:'3 ans constructeur'},
+'94628798':{rep:8,pd:5,eco:3.88,gc:'3 ans'},
+'75389411':{rep:9.4,pd:8,eco:4.02,gc:'3 ans constructeur'},
+'98352001':{rep:8.2,pd:8,eco:4.82,gc:'3 ans constructeur'},
+'99299952':{rep:9.4},'79707150':{rep:9.4},'99299955':{rep:9.4}};
+// Références par enseigne : Leroy Merlin = code produit du site ; Castorama = EAN quand il est connu.
+const CREF={'75389411':'8721264220196','98352001':'8721264220318'};
+// Roues motrices : connues par le nom ou la fiche (AWD = toutes roues motrices).
+const DRIVE={'98352001':'awd','99299955':'awd','91664784':'2','97086531':'2','98169228':'2'};
+// Capteurs (c caméra, l LiDAR, r RTK/NRTK), coupe bordure, réseau nécessaire et notes clients : fiches leroymerlin.fr, 22/12/2026.
+const SUNSURE={'73626258':'(présence d\'une caméra à vérifier)'};// capteurs non confirmés par la fiche
+const SENS={'98300610':'cr','85422247':'c','85717690':'c','73626258':'r','97086531':'cr','98169228':'cr','97396197':'cl','97396196':'l','78393113':'cl','94628798':'clr','75389411':'cl','98352001':'cr','99299952':'c','79707150':'cl','99299955':'cr'};
+const EDGE={'95326025':1,'85422247':1,'85717690':1,'97086531':1,'98169228':1,'97396197':1,'78393113':1,'94628798':1,'99299952':0};
+const NEED={'73626258':['4g'],'97086531':['4g','wifi'],'98169228':['4g','wifi'],'98352001':['4g','wifi']};
+const RATE={'97396197':[4.6,168],'98352001':[4.9,27]};
+const refOf=(p,k)=>k==='lm'?p.id:CREF[p.id]||null;
+const P=[
+{id:'91664784',b:'Husqvarna',n:'Husqvarna Aspire R4 + kit filaire',area:400,slope:25,nav:'fil',zones:1,col:'#273a60',s:{lm:499}},
+{id:'98300610',b:'Husqvarna',n:'Husqvarna Aspire R6V',area:600,slope:40,nav:'rtkv',zones:5,col:'#273a60',s:{lm:849}},
+{id:'95454079',b:'Husqvarna',n:'Husqvarna Automower 310 Mark II',area:1000,slope:40,nav:'fil',zones:3,col:'#273a60',s:{lm:1599}},
+{id:'95454078',b:'Husqvarna',n:'Husqvarna Automower 315 Mark II',area:1500,slope:40,nav:'fil',zones:3,col:'#273a60',s:{lm:1999}},
+{id:'95326025',b:'Husqvarna',n:'Husqvarna Automower 310E NERA',area:1000,slope:30,nav:'fil',zones:3,col:'#273a60',s:{lm:1999},chk:'Surface : 1 500 m² dans le titre, 1 000 m² dans la description'},
+{id:'85422247',b:'Worx',n:'Worx Landroid Vision WR208E',area:800,slope:30,nav:'vision',zones:5,col:'#e8641b',s:{lm:699}},
+{id:'85717690',b:'Worx',n:'Worx Landroid Vision WR206E',area:600,slope:30,nav:'vision',zones:5,col:'#e8641b',s:{lm:799,casto:799}},
+{id:'73626258',b:'Worx',n:'Worx Landroid RTK + 4G WR307ES',area:700,slope:40,nav:'nrtk',zones:10,col:'#e8641b',s:{lm:1090},net:1},
+{id:'98169228',b:'Worx',n:'Worx Vision Cloud 2WD WR308E',area:800,slope:30,nav:'rtkv',zones:10,col:'#e8641b',s:{casto:999.9},net:1},
+{id:'97086531',b:'Worx',n:'Worx Vision Cloud 2WD 3000',area:3000,slope:33,nav:'rtkv',zones:10,col:'#e8641b',s:{lm:2299},net:1},
+{id:'97396197',b:'Dreame Mova',n:'Mova LiDAX Ultra 1000',area:1000,slope:45,nav:'lidar',zones:10,col:'#2b2f33',s:{lm:649,casto:999.9}},
+{id:'97396196',b:'Dreame Mova',n:'Mova 600 Plus',area:600,slope:45,nav:'lidar',zones:10,col:'#2b2f33',s:{lm:799,casto:799.9}},
+{id:'78393113',b:'Ecovacs',n:'Ecovacs Goat O1200 LiDAR Pro',area:1200,slope:45,nav:'lidar',zones:10,col:'#1a6fd1',s:{lm:799}},
+{id:'94628798',b:'Ecovacs',n:'Ecovacs Goat A1600 RTK',area:1600,slope:50,nav:'rtkv',zones:10,col:'#1a6fd1',s:{lm:949}},
+{id:'75389411',b:'Segway Navimow',n:'Segway Navimow i210 LiDAR',area:1000,slope:45,nav:'lidar',zones:10,col:'#4a4f55',s:{lm:1199,casto:1199.9},chk:'Pente : 55 % chez Leroy Merlin, 45 % chez Castorama'},
+{id:'98352001',b:'Segway Navimow',n:'Segway Navimow i206 AWD',area:600,slope:45,nav:'nrtk',zones:10,col:'#4a4f55',s:{lm:749,casto:899.9},net:1},
+{id:'99299952',b:'Sunseeker',n:'Sunseeker V1',area:300,slope:27,nav:'vision',zones:5,col:'#d9a400',s:{lm:399},mp:{lm:1}},
+{id:'79707150',b:'Sunseeker',n:'Sunseeker S4',area:1000,slope:42,nav:'lidar',zones:10,col:'#d9a400',s:{lm:749},mp:{lm:1}},
+{id:'99299955',b:'Sunseeker',n:'Sunseeker S5 AWD',area:1600,slope:60,nav:'rtkv',zones:10,col:'#d9a400',s:{lm:849},mp:{lm:1}}
+];
+const SD=[
+{k:'type',t:'Comment souhaitez-vous tondre ?',s:'Robot, tondeuse poussée, autotractée ou autoportée : on vous oriente vers le bon type.',o:[
+ ['robot','Je ne veux plus tondre','Un robot tond tout seul, filaire ou sans fil'],['classic','Je tonds moi-même','Tondeuse poussée, autotractée ou autoportée'],['help','Je ne sais pas','Comparez les deux selon votre jardin']]},
+{k:'energy',t:'Quelle énergie préférez-vous ?',o:[
+ ['bat','Batterie','Silencieuse, sans entretien'],['thermo','Thermique','Autonomie sans limite, grandes surfaces'],['elec','Électrique filaire','Légère et économique, petits jardins'],['any','Peu importe','On choisit pour vous']]},
+{k:'collect',t:'Que faire de l\'herbe coupée ?',o:[
+ ['bag','La ramasser','Bac de ramassage'],['mulch','La laisser sur place','Mulching : l\'herbe broyée nourrit le gazon'],['any','Peu importe','Les deux sont possibles']]},
+{k:'addr',t:'Quelle est l\'adresse du jardin ?',s:'On analyse la vue aérienne : surface de pelouse, pente et arbres sont calculés pour vous.'},
+{k:'surface',t:'Quelle surface faut-il tondre ?'},
+{k:'trees',t:'Votre jardin est-il arboré ?',s:'Les arbres masquent le ciel : important pour les robots guidés par satellite.',o:[
+ ['none','Dégagé','Du ciel partout, un ou deux arbustes'],['some','Quelques arbres','Un cerisier, un pommier, une haie basse'],['many','Très arboré','Grands chênes ou pins, haies hautes, coins à l\'ombre']]},
+{k:'slope',t:'Votre terrain est-il en pente ?',o:[
+ ['15','Plat ou presque','Un ballon posé ne roule pas (jusqu\'à 15 %)'],['25','Légère pente','On la sent en poussant la tondeuse (15 à 25 %)'],['35','Pente marquée','On ralentit en montant (25 à 35 %)'],['45','Forte pente','Talus où l\'on se penche en avant (35 à 45 %)'],['70','Très forte pente','Talus raide, difficile à pied (plus de 45 %)']]},
+{k:'ground',t:'Votre pelouse est-elle plutôt lisse ou irrégulière ?',s:'Sur un terrain bosselé, les robots à toutes roues motrices passent mieux.',o:[
+ ['smooth','Lisse','Comme un green : on marche sans regarder ses pieds'],['irregular','Irrégulière','Bosses, trous, racines apparentes, taupinières']]},
+{k:'zones',t:'Comment est organisé votre gazon ?',o:[
+ ['1','Une seule pelouse','Tout est d\'un seul tenant, par exemple derrière la maison'],['2','Plusieurs pelouses séparées','Devant et derrière la maison, séparées par une allée'],['3','Pelouses reliées par un couloir','Un passage le long de la maison relie les deux']]},
+{k:'width',t:'Quelle largeur fait le passage le plus étroit ?',s:'Il faut au moins 70 cm pour qu\'un robot passe d\'une zone à l\'autre.',o:[
+ ['70plus','70 cm ou plus','Environ la largeur d\'une porte : le robot passe'],['less70','Moins de 70 cm','Plus étroit qu\'une porte : chaque pelouse sera tondue à part']]},
+{k:'net',t:'Quel réseau captez-vous au fond du jardin ?',s:'Certains robots ont besoin de la 4G/5G ou du Wi-Fi pour se repérer ou recevoir leurs corrections de position.',o:[
+ ['both','4G/5G et Wi-Fi','Au fond du jardin, le téléphone capte les deux'],['4g','4G/5G seulement','Le téléphone capte, mais le Wi-Fi de la box n\'arrive pas'],['wifi','Wi-Fi seulement','Le Wi-Fi arrive, mais pas de réseau mobile'],['weak','Faible ou variable','Un appel coupe parfois au fond du jardin'],['none','Aucun','Ni réseau mobile ni Wi-Fi']]},
+{k:'wire',t:'Robot avec ou sans fil périphérique ?',s:'Le fil périphérique est fiable mais demande une installation. Les robots sans fil périphérique s\'installent en une heure.',o:[
+ ['ok','Avec fil, ça me va','Pose par moi ou par le magasin'],['no','Sans fil périphérique','Satellite, caméra ou LiDAR']]},
+{k:'edge',t:'Voulez-vous une coupe au ras des bordures ?',s:'Certains robots coupent jusqu\'au bord des murs et des massifs. Sinon, un coupe-bordures reste nécessaire.',o:[
+ ['yes','Oui, c\'est important','Je ne veux plus passer le coupe-bordures le long des murs'],['no','Pas nécessaire','Un coup de coupe-bordures de temps en temps me va']]},
+{k:'hours',t:'Quand le robot doit-il tondre ?',s:'De nuit, les hérissons sont de sortie : la tonte de jour est conseillée. Les robots guidés par caméra seule ne tondent pas dans le noir.',o:[
+ ['day','En journée','Quand je suis au travail, par exemple'],['night','La nuit ou tôt le matin','Pour ne jamais croiser le robot'],['any','Peu importe','Je réglerai les horaires plus tard']]},
+{k:'budget',t:'Quel budget envisagez-vous ?'}
+];
+const PATHS={robot:['type','addr','surface','trees','slope','ground','zones','width','net','wire','edge','hours','budget'],classic:['type','addr','surface','slope','energy','collect','budget'],help:['type','addr','surface','slope','budget']};
+const path=()=>(PATHS[S.a.type]||PATHS.robot).filter(k=>!(k==='surface'&&!S.a.manual)&&!(k==='width'&&S.a.zones!=='3')&&!((k==='trees'||k==='slope')&&S.a.auto)).map(k=>SD.find(d=>d.k===k));
+let STEPS=[];
+const done=k=>k==='addr'?!!(S.a.auto||S.a.manual):k==='surface'?S.a.area>0:k==='budget'?true:S.a[k]!=null;
+const endView=()=>S.a.type==='classic'?'cres':S.a.type==='help'?'orient':'res';
+const DEF={view:'home',store:'lm',mode:'client',step:0,a:{real:false,ground:null,width:null,edge:null,prio:null,hours:null,brand:null,addr:'',auto:false,manual:false,lo:0,hi:0,type:null,energy:null,collect:null,area:0,pts:[],trees:null,slope:null,zones:null,net:null,wire:null,budget:1500},
+ ref:{lm:P.filter(p=>p.s.lm&&!(p.mp&&p.mp.lm)).map(p=>p.id),casto:P.filter(p=>p.s.casto).map(p=>p.id)},
+ // Stock du magasin simulé pour la démo : la version finale le lira dans le système de l'enseigne.
+ stock:{lm:['91664784','95454079','85422247','85717690','97396197','78393113','75389411','98352001'],casto:['85717690','97396196','98352001']},
+ // Offres en cours, saisies à la main pour le pilote (exemple fictif).
+ // Services proposés par ce magasin (selon la formation de son SAV). Prix indicatifs donnés par Chakir.
+ svc:{lm:{inst:{on:true,p:'200 à 300 €'},hiv:{on:true,p:'environ 60 €'}},casto:{inst:{on:false,p:''},hiv:{on:false,p:''}}},
+ promo:{lm:{'85422247':'Exemple : garage offert jusqu\'au 31/01'},casto:{}}};
+let S;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>n.toLocaleString('fr-FR',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+' €';
+
+// ---------- illustrations ----------
+function ill(k,v){
+ const sky='<rect width="200" height="110" fill="var(--sky)"/>',grass='<path d="M0 82 Q100 74 200 82 V110 H0Z" fill="#5fae4b"/>';
+ const tree=(x,s)=>`<rect x="${x-2}" y="${82-18*s}" width="4" height="${18*s}" fill="#6b4a2b"/><circle cx="${x}" cy="${82-24*s}" r="${13*s}" fill="#2f7d3b"/><circle cx="${x+4*s}" cy="${82-28*s}" r="${7*s}" fill="#48a052"/>`;
+ const bot=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r||0})"><rect x="-14" y="-7" width="28" height="12" rx="6" fill="#f2f2ee"/><rect x="-7" y="-11" width="12" height="6" rx="3" fill="#ff8a1f"/><circle cx="-8" cy="5" r="4" fill="#222"/><circle cx="9" cy="5" r="4" fill="#222"/></g>`;
+ const push=(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-18" y="-12" width="30" height="14" rx="4" fill="#d34b2b"/><path d="M10 -10 L30 -40 H40" stroke="#333" stroke-width="3" fill="none"/><circle cx="-12" cy="3" r="5" fill="#222"/><circle cx="8" cy="3" r="5" fill="#222"/></g>`;
+ let b='';
+ if(k==='trees'){b=grass+(v==='none'?'':v==='some'?tree(50,1)+tree(150,.8):tree(30,1.2)+tree(75,1)+tree(125,1.3)+tree(170,1)+'<rect y="0" width="200" height="40" fill="#1d4d26" opacity=".25"/>')+bot(100,86)}
+ if(k==='slope'){const a={15:6,25:12,35:17,45:22,70:32}[v];const y2=95-Math.tan(a*Math.PI/180)*200;b=`<path d="M0 95 L200 ${y2} V110 H0Z" fill="#5fae4b"/>`+bot(100,(95+y2)/2-6,-a)+`<text x="10" y="22" font-size="16" font-family="Outfit" fill="var(--ink)">${v==='70'?'> 45':'≤ '+v} %</text>`}
+ if(k==='zones'){b='<rect width="200" height="110" fill="#5fae4b"/><rect x="80" y="30" width="44" height="36" fill="#c9b79c"/><path d="M80 30 L102 14 L124 30Z" fill="#9a4d34"/>';
+  if(v==='1')b='<rect width="200" height="110" fill="#5fae4b"/><rect x="150" y="8" width="40" height="30" fill="#c9b79c"/><path d="M150 8 L170 -4 L190 8Z" fill="#9a4d34"/>';
+  if(v!=='1')b+='<rect x="0" y="48" width="80" height="6" fill="#d9d2c3"/>';
+  if(v==='3')b+='<rect x="124" y="30" width="76" height="36" fill="#d9d2c3"/><rect x="124" y="44" width="76" height="8" fill="#5fae4b"/>';
+  b+=bot(v==='1'?60:40,v==='1'?70:85)}
+ if(k==='net'){const L={both:[4,3],'4g':[4,0],wifi:[0,3],weak:[1,1],none:[0,0]}[v]||[0,0];const col=n=>n>=3?'#1f6b3a':'#e08a1a',off='#c4ccc2',X=(x,y)=>`<path d="M${x-26} ${y-26} L${x+26} ${y+26} M${x+26} ${y-26} L${x-26} ${y+26}" stroke="#d34b2b" stroke-width="6" stroke-linecap="round"/>`;
+  const cell=[0,1,2,3].map(i=>`<rect x="${26+i*14}" y="${70-i*13}" width="10" height="${12+i*13}" rx="2" fill="${i<L[0]?col(L[0]):off}"/>`).join('')+(L[0]?'':X(50,52));
+  const wifi=`<circle cx="146" cy="80" r="5" fill="${L[1]?col(L[1]):off}"/>`+[1,2,3].map(i=>`<path d="M${146-i*13} ${80-i*13} A${i*18} ${i*18} 0 0 1 ${146+i*13} ${80-i*13}" stroke="${i<=L[1]||L[1]===1&&i===1?col(L[1]):off}" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')+(L[1]?'':X(146,52));
+  b='<rect width="200" height="110" fill="var(--bg)"/>'+cell+wifi+'<text x="50" y="104" text-anchor="middle" font-size="14" font-family="Outfit" fill="var(--ink)">4G/5G</text><text x="146" y="104" text-anchor="middle" font-size="14" font-family="Outfit" fill="var(--ink)">Wi-Fi</text>'}
+ if(k==='wire'){b='<rect width="200" height="110" fill="#5fae4b"/>'+(v==='ok'?'<rect x="16" y="14" width="168" height="82" rx="10" fill="none" stroke="#ff8a1f" stroke-width="3" stroke-dasharray="7 5"/>':'<circle cx="160" cy="26" r="9" fill="#fff"/><path d="M160 35 V60" stroke="#fff" stroke-width="3"/><path d="M60 15 L160 26" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="50" y="8" width="20" height="10" fill="#ddd"/><rect x="40" y="11" width="10" height="4" fill="#3466c2"/><rect x="70" y="11" width="10" height="4" fill="#3466c2"/>')+bot(90,70)}
+ if(k==='ground'){b='<rect width="200" height="110" fill="var(--sky)"/>'+(v==='smooth'?'<path d="M0 82 H200 V110 H0Z" fill="#5fae4b"/>':'<path d="M0 84 Q20 72 40 84 T80 82 T120 86 T160 78 T200 84 V110 H0Z" fill="#5fae4b"/><ellipse cx="140" cy="94" rx="10" ry="4" fill="#6b4a2b"/>')+bot(70,v==='smooth'?78:76,v==='smooth'?0:-8)}
+ if(k==='width'){b='<rect width="200" height="110" fill="#5fae4b"/><rect x="0" y="0" width="200" height="'+(v==='70plus'?30:40)+'" fill="#c9b79c"/><rect x="0" y="'+(v==='70plus'?80:70)+'" width="200" height="40" fill="#c9b79c"/>'+bot(100,58)+'<text x="170" y="60" font-size="14" font-family="Outfit" fill="#13241a">'+(v==='70plus'?'≥ 70':'< 70')+'</text>'}
+ if(k==='edge'){b='<rect width="200" height="110" fill="#5fae4b"/><rect x="0" y="0" width="200" height="36" fill="#b9573f"/>'+(v==='no'?'<rect x="0" y="36" width="200" height="10" fill="#3f8a34"/>':'')+bot(100,v==='yes'?50:60)}
+ if(k==='type'){b=grass+(v==='robot'?bot(100,88):v==='classic'?push(100,88):'<text x="100" y="66" text-anchor="middle" font-size="46" font-family="Outfit" fill="var(--ink)">?</text>'+bot(50,92)+push(150,92))}
+ if(k==='energy'){b=grass+(v==='bat'?'<rect x="80" y="30" width="40" height="56" rx="6" fill="#1f6b3a"/><rect x="92" y="24" width="16" height="8" rx="2" fill="#1f6b3a"/><rect x="86" y="58" width="28" height="22" rx="3" fill="#9fe08a"/>':v==='thermo'?'<path d="M78 34 H112 L124 46 V88 H78Z" fill="#d34b2b"/><rect x="84" y="40" width="18" height="8" rx="2" fill="#7a2416"/>':v==='elec'?'<rect x="86" y="30" width="28" height="34" rx="6" fill="#f2f2ee"/><rect x="92" y="18" width="4" height="14" fill="#888"/><rect x="104" y="18" width="4" height="14" fill="#888"/><path d="M100 64 C100 90 150 80 170 96" stroke="#222" stroke-width="4" fill="none"/>':'<text x="100" y="70" text-anchor="middle" font-size="40" font-family="Outfit" fill="var(--ink)">?</text>')}
+ if(k==='hours'){const sun='<circle cx="100" cy="36" r="16" fill="#f5b82e"/>',moon='<rect width="200" height="110" fill="#1e2a44"/><path d="M108 22 a18 18 0 1 0 10 30 a14 14 0 1 1 -10 -30Z" fill="#f3e7b0"/>';b=(v==='night'?moon:v==='any'?'<rect width="100" height="110" fill="#1e2a44"/>'+'<circle cx="150" cy="36" r="14" fill="#f5b82e"/><path d="M58 22 a16 16 0 1 0 9 27 a12 12 0 1 1 -9 -27Z" fill="#f3e7b0"/>':sun)+grass+bot(100,86)}
+ if(k==='collect'){b=grass+(v==='bag'?push(80,88)+'<path d="M40 60 H64 L60 90 H44Z" fill="#6b7d55"/>':v==='mulch'?push(100,88)+[30,50,140,160,175].map(x=>`<path d="M${x} 96 l4 -8 l4 8" stroke="#2f7d3b" stroke-width="2" fill="none"/>`).join(''):push(60,88)+bot(145,88))}
+ return `<svg viewBox="0 0 200 110" aria-hidden="true">${sky}${b}</svg>`;
+}
+function botBig(col){return `<svg viewBox="0 0 150 100" aria-hidden="true"><ellipse cx="75" cy="88" rx="62" ry="8" fill="#000" opacity=".15"/><path d="M14 70 Q14 34 60 32 H96 Q138 34 138 70 Z" fill="${col}"/><path d="M20 66 Q22 40 60 38 H92" stroke="#fff" stroke-opacity=".35" stroke-width="4" fill="none"/><rect x="56" y="22" width="40" height="16" rx="8" fill="#222"/><rect x="66" y="26" width="20" height="5" rx="2" fill="#ff8a1f"/><circle cx="36" cy="76" r="13" fill="#1b1b1b"/><circle cx="36" cy="76" r="5" fill="#666"/><circle cx="116" cy="76" r="13" fill="#1b1b1b"/><circle cx="116" cy="76" r="5" fill="#666"/><rect x="10" y="66" width="132" height="8" rx="4" fill="#222"/></svg>`}
+
+// ---------- moteur de recommandation ----------
+function score(p,a){
+ const why=[],warn=[];let s=80;const sn=SENS[p.id]||'',L=LEG[p.id]||{};
+ const has=n=>a.net==='both'||a.net==='weak'||(n==='4g'&&a.net==='4g')||(n==='wifi'&&a.net==='wifi');
+ // A. Éliminatoires
+ const mg=a.src==='drawn'?1.1:1;
+ if(p.area<a.area*mg)return {p,out:'Surface trop petite ('+p.area+' m² max, il faut '+Math.ceil(a.area*mg)+' m²'+(mg>1?' avec la marge':'')+')'};
+ if(+a.slope>p.slope)return {p,out:'Pente trop forte (monte jusqu\'à '+p.slope+' %)'};
+ if(a.net&&NEED[p.id]&&!NEED[p.id].some(has))return {p,out:'A besoin de '+NEED[p.id].map(n=>n==='4g'?'la 4G/5G':'Wi-Fi').join(' ou du ')+', absent du jardin'};
+ if(a.hours==='night'&&p.nav!=='fil'&&!/[lr]/.test(sn))return {p,out:'Guidé par caméra seule : ne tond pas dans le noir'};
+ if(a.wire==='no'&&p.nav==='fil')return {p,out:'Fil périphérique refusé par le client'};
+ if(a.trees==='many'&&sn==='r')return {p,out:'Guidage satellite seul : risqué sous beaucoup d\'arbres'};
+ if(a.budget&&p.p>a.budget*1.25)return {p,out:'Trop cher : '+eur(p.p)+' pour un budget de '+eur(a.budget)};
+ // B. Points retirés
+ if(a.trees==='some'&&(sn==='r'||sn==='c')){s-=5;warn.push(sn==='r'?'Satellite seul : vérifier le signal sous les arbres':'Caméra seule : ombres des arbres à vérifier')}
+ if(a.net==='weak'&&NEED[p.id]){s-=5;warn.push('Réseau faible : tester sur place')}
+ const multi=+a.zones>=2||a.width==='less70';
+ if(multi){if(p.zones<5){s-=15;warn.push('Gère moins de 5 zones')}else why.push('Gère '+(p.zones>=10?'de nombreuses':p.zones)+' zones')}
+ if(a.width==='less70')warn.push('Passage de moins de 70 cm : zones traitées séparément');
+ if(a.width==='70plus'&&sn==='c'){s-=10;warn.push('Caméra seule : passage étroit à vérifier')}
+ if(a.budget&&p.p>a.budget){s-=Math.round((p.p/a.budget-1)*40);warn.push('+'+eur(p.p-a.budget)+' sur votre budget')}else if(a.budget)why.push('Dans votre budget');
+ const rough=+a.slope>=45||a.ground==='irregular';
+ const r=p.area/Math.max(a.area,1);
+ if(r>6&&!rough&&+a.slope<=25){s-=5;warn.push('Très surdimensionné pour votre jardin')}else why.push(r>2.2?'Large marge de surface ('+p.area+' m²)':'Bien dimensionné ('+p.area+' m² max)');
+ if(rough&&DRIVE[p.id]==='2'){s-=4;warn.push('2 roues motrices seulement')}
+ // C. Points ajoutés
+ if(rough&&DRIVE[p.id]==='awd'){s+=6;why.push('Toutes roues motrices : '+(a.ground==='irregular'?'à l\'aise sur terrain irrégulier':'à l\'aise dans la pente'))}
+ if(+a.slope>15)why.push('Monte jusqu\'à '+p.slope+' %');
+ if(L.rep)s+=Math.round(Math.max(0,L.rep-8)*3);
+ if(L.gc&&/[3-9] ans/.test(L.gc)){s+=2;why.push('Garantie '+L.gc)}
+ if(DRIVE[p.id]==='awd')s+=2;
+ if(p.nav!=='fil')s+=2;
+ if(a.trees!=='none'&&sn.includes('l'))why.push('LiDAR : pas besoin de voir le ciel');
+ if(a.trees==='many'&&p.nav==='fil')why.push('Fil : insensible aux arbres');
+ if(a.wire==='no')why.push('Sans fil périphérique');
+ // Coupe bordure
+ if(a.edge==='yes'){if(EDGE[p.id]===1){s+=6;why.push('Coupe au ras des bordures')}else if(EDGE[p.id]===0){s-=6;warn.push('Pas de coupe bordure')}else warn.push('Coupe bordure à vérifier')}
+ // D. Priorité du client
+ if(a.prio==='easy'){if(sn.length===3){s+=12;why.push('Installation la plus simple : RTK + caméra + LiDAR')}else if(sn==='cl'||sn==='cr'){s+=6;why.push('Installation simple : deux capteurs')}else if(p.nav==='fil')s-=4}
+ if(a.prio==='neat'){if(mow(p)==='aleatoire'){s-=3;warn.push('Système de tonte aléatoire')}else{s+=5;why.push('Tonte en lignes droites')}}
+ if(a.prio==='brand'&&a.brand){if(p.b===a.brand){s+=8;why.push('Votre marque préférée')}}
+ return {p,s:Math.max(5,Math.min(100,s)),why,warn};
+}
+function results(){
+ const ref=S.ref[S.store];
+ const all=P.filter(p=>p.s[S.store]).map(p=>score({...p,p:p.s[S.store]},S.a));all.forEach(x=>{if(!x.out&&!ref.includes(x.p.id))x.out='Non référencé dans cette enseigne'});
+ const ok=all.filter(x=>!x.out);ok.forEach(x=>{x.stk=S.stock[S.store].includes(x.p.id);x.k=x.s+(x.stk?5:0)});
+ const rt=x=>(RATE[x.p.id]||[0])[0],rp=x=>(LEG[x.p.id]||{}).rep||0;ok.sort((x,y)=>y.k-x.k||rt(y)-rt(x)||rp(y)-rp(x)||x.p.p-y.p.p);const top=ok.slice(0,3);
+ let over=null;
+ // Surface au-delà de tous les robots compatibles : on propose celui qui tond le plus de m², avec un avertissement
+ if(!ok.length&&S.a.area>0){const alt=P.filter(p=>p.s[S.store]&&ref.includes(p.id)).map(p=>score({...p,p:p.s[S.store]},{...S.a,area:0})).filter(x=>!x.out);
+  if(alt.length){const mx=Math.max(...alt.map(x=>x.p.area));const best=alt.filter(x=>x.p.area===mx).map(x=>score(x.p,{...S.a,area:mx})).map(x=>{x.why=x.why.filter(w=>!/dimensionn/.test(w));x.s=Math.round(x.s*mx/S.a.area);return x});best.forEach(x=>{x.stk=S.stock[S.store].includes(x.p.id);x.k=x.s+(x.stk?5:0);x.warn.unshift('Attention : '+mx.toLocaleString('fr-FR')+' m² maximum, votre pelouse en fait '+S.a.area.toLocaleString('fr-FR'))});
+   best.sort((x,y)=>y.k-x.k||rt(y)-rt(x)||rp(y)-rp(x)||x.p.p-y.p.p);over={need:S.a.area,max:mx};return {top:best.slice(0,3),more:best.slice(3),out:all.filter(x=>x.out),over}}}
+ return {top,more:ok.filter(x=>!top.includes(x)),out:all.filter(x=>x.out),over};
+}
+
+// ---------- jardin à dessiner ----------
+// Vue aérienne réelle préchargée pour l'adresse test (IGN, parcelle cadastrale 89). Les autres adresses utilisent le jardin d'exemple dans cette démo.
+let REAL=null; // version publique : aucune adresse privée intégrée
+const isReal=()=>!!S.a.real;
+// ===== Analyse réelle d'une adresse (données IGN gratuites, appelées depuis le navigateur) =====
+const IGN='https://data.geopf.fr';
+let ANA=null; // dernière analyse : parcelles, images, masques
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function getBuf(u){const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}
+async function getImg(u,w,h){const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const bm=await createImageBitmap(await r.blob());const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(bm,0,0,w,h);return g.getImageData(0,0,w,h).data}
+const wfs=(t,b)=>`${IGN}/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES=${t}&OUTPUTFORMAT=application/json&SRSNAME=EPSG:2154&BBOX=${b.join(',')},EPSG:2154&COUNT=500`;
+const wms=(l,b,w,h,f)=>`${IGN}/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=${l}&STYLES=&CRS=EPSG:2154&BBOX=${b.join(',')}&WIDTH=${w}&HEIGHT=${h}&FORMAT=${encodeURIComponent(f)}`;
+const rings=g=>g.type==='MultiPolygon'?g.coordinates:[g.coordinates];
+function inRing(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function inGeom(x,y,g){return rings(g).some(p=>inRing(x,y,p[0])&&!p.slice(1).some(h=>inRing(x,y,h)))}
+function distGeom(x,y,g){let d=1e9;for(const p of rings(g))for(const r of p)for(let i=0;i<r.length-1;i++){const[ax,ay]=r[i],[bx,by]=r[i+1];const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1;let t=((x-ax)*dx+(y-ay)*dy)/l;t=Math.max(0,Math.min(1,t));d=Math.min(d,Math.hypot(x-ax-t*dx,y-ay-t*dy))}return d}
+function gbox(gs){let b=[1e9,1e9,-1e9,-1e9];for(const g of gs)for(const p of rings(g))for(const[x,y]of p[0]){b=[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]}return b}
+// 1. adresse -> point + parcelles autour
+async function geocode(q){const j=await getJSON(`${IGN}/geocodage/search?q=${encodeURIComponent(q)}&limit=1&index=address`);const f=j.features&&j.features[0];if(!f)throw new Error('adresse introuvable');const p=f.properties;if(p.type!=='housenumber')throw new Error('numero:'+p.label);if(p.score<0.7)throw new Error('numero:'+p.label);return{label:p.label,x:p.x,y:p.y,score:p.score,type:p.type}}
+async function analyseAddress(q,onStep){
+ onStep('Recherche de l\'adresse…');const g=await geocode(q);
+ onStep('Lecture du cadastre…');
+ const pb=[g.x-80,g.y-80,g.x+80,g.y+80];const par=(await getJSON(wfs('CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle',pb))).features;
+ if(!par.length)throw new Error('aucune parcelle trouvée');
+ let main=par.find(f=>inGeom(g.x,g.y,f.geometry));
+ if(!main){main=par.map(f=>[distGeom(g.x,g.y,f.geometry),f]).sort((a,b)=>a[0]-b[0])[0][1]}
+ if(+main.properties.contenance>20000)throw new Error('grand:'+main.properties.contenance);
+ ANA={g,par,sel:new Set([main.properties.idu])};
+ await analyseSel(onStep);return ANA;
+}
+// 2. parcelles choisies -> images IGN + classification
+async function analyseSel(onStep){
+ const A=ANA,selF=A.par.filter(f=>A.sel.has(f.properties.idu));
+ let b=gbox(selF.map(f=>f.geometry));const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,half=Math.min(150,Math.max(b[2]-b[0],b[3]-b[1])/2+18);
+ const B=[cx-half,cy-half,cx+half,cy+half],N=600,res=2*half/N;
+ onStep('Photo aérienne et relevé laser…');
+ const [rgb,irc,mnhB,mntB,batJ]=await Promise.all([
+  getImg(wms('ORTHOIMAGERY.ORTHOPHOTOS',B,N,N,'image/jpeg'),N,N),
+  getImg(wms('ORTHOIMAGERY.ORTHOPHOTOS.IRC',B,N,N,'image/jpeg'),N,N),
+  getBuf(wms('IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93',B,N,N,'image/x-bil;bits=32')).catch(()=>null),
+  getBuf(wms('IGNF_LIDAR-HD_MNT_ELEVATION.ELEVATIONGRIDCOVERAGE.LAMB93',B,N,N,'image/x-bil;bits=32')).catch(()=>null),
+  getJSON(wfs('BDTOPO_V3:batiment',B)).catch(()=>({features:[]}))]);
+ onStep('Calcul de la pelouse…');
+ const tp=([x,y])=>[(x-B[0])/res,(B[3]-y)/res];
+ const mask=(gs,dil)=>{const c=document.createElement('canvas');c.width=c.height=N;const k=c.getContext('2d');k.fillStyle=k.strokeStyle='#fff';k.lineJoin='round';k.lineWidth=dil||0;
+  for(const g of gs)for(const p of rings(g)){k.beginPath();for(const r of p){r.forEach((pt,i)=>{const[u,v]=tp(pt);i?k.lineTo(u,v):k.moveTo(u,v)});k.closePath()}k.fill('evenodd');if(dil)k.stroke()}
+  const d=k.getImageData(0,0,N,N).data,m=new Uint8Array(N*N);for(let i=0;i<N*N;i++)m[i]=d[i*4]>127;return m};
+ const P=mask(selF.map(f=>f.geometry)),bg=batJ.features.map(f=>f.geometry),Bm=mask(bg),Bd=mask(bg,2*1.6/res);
+ const f32=buf=>buf&&buf.byteLength>=N*N*4?new Float32Array(buf.slice(0,N*N*4)):null;
+ const mnh=f32(mnhB),mnt=f32(mntB);
+ const cls=new Uint8Array(N*N);// 0 hors terrain,1 pelouse,2 pelouse à l'ombre,3 arbres,4 minéral,5 bâti
+ let n=[0,0,0,0,0,0];
+ for(let i=0;i<N*N;i++){if(!P[i])continue;const r=rgb[i*4],g=rgb[i*4+1],bl=rgb[i*4+2],nir=irc[i*4],red=irc[i*4+1];
+  const ndvi=(nir-red)/(nir+red+1),veg=ndvi>0||(g>r+4&&g>bl+4),sh=(r+g+bl)/3<55,h=mnh?mnh[i]:0,tree=h>2&&h<60&&!Bd[i];
+  const c=Bm[i]?5:tree?3:veg&&!sh?1:sh&&ndvi>0?2:4;cls[i]=c;n[c]++}
+ const a=res*res,lo=n[1]*a,hi=(n[1]+n[2]+n[3])*a;
+ // pente : écart d'altitude sur 2 m, médiane sur la pelouse
+ let slopes=[];if(mnt){const k=Math.max(1,Math.round(1/res));for(let y=k;y<N-k;y+=2)for(let x=k;x<N-k;x+=2){const i=y*N+x;if(cls[i]!==1&&cls[i]!==2)continue;const zx=(mnt[i+k]-mnt[i-k])/(2*k*res),zy=(mnt[i+k*N]-mnt[i-k*N])/(2*k*res);if(Math.abs(zx)<5&&Math.abs(zy)<5)slopes.push(Math.hypot(zx,zy)*100)}}
+ slopes.sort((p,q)=>p-q);const sl=slopes.length?slopes[Math.floor(slopes.length*.5)]:null,sl90=slopes.length?slopes[Math.floor(slopes.length*.9)]:null;
+ // images : photo et calques colorés
+ const cv=document.createElement('canvas');cv.width=cv.height=N;const k2=cv.getContext('2d');const id=k2.createImageData(N,N);id.data.set(rgb);k2.putImageData(id,0,0);const photo=cv.toDataURL('image/jpeg',.8);
+ const C=[null,[255,138,31],[255,205,90],[30,130,50],[150,150,150],[200,50,50]];const od=k2.createImageData(N,N);
+ for(let i=0;i<N*N;i++){const c=C[cls[i]];for(let j=0;j<3;j++)od.data[i*4+j]=c?rgb[i*4+j]*.45+c[j]*.55:rgb[i*4+j]*.75;od.data[i*4+3]=255}
+ k2.putImageData(od,0,0);const overlay=cv.toDataURL('image/jpeg',.8);
+ const r10=v=>Math.round(v/10)*10;
+ A.view={B,res,N,photo,overlay,lo:r10(lo),hi:Math.max(r10(hi),r10(lo)),terrain:selF.reduce((s,f)=>s+(+f.properties.contenance||0),0),tree:Math.round(n[3]*a),slope:sl==null?null:Math.round(sl),slope90:sl90==null?null:Math.round(sl90),
+  polys:A.par.map(f=>({idu:f.properties.idu,num:f.properties.section+' '+(+f.properties.numero),area:+f.properties.contenance,sel:A.sel.has(f.properties.idu),pts:rings(f.geometry).map(p=>p[0].map(tp).map(q=>q.map(Math.round)))})),
+  addrPt:tp([A.g.x,A.g.y])};
+ return A;
+}
+
+// Analyses précalculées (même calcul que la version en direct), pour que l'aperçu Claude, qui n'a pas accès à l'IGN, fonctionne sur ces adresses
+const PRE=[];
+const norm=t=>(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const preFind=t=>{const w=norm(t).split(' ').filter(x=>x.length>1||/\d/.test(x));return w.length?PRE.filter(p=>w.every(x=>norm(p.label).includes(x))):[]};
+let SUG=[],sugT=null,sugN=0;
+function showSug(list,note){const L=$('addrList');if(!L)return;L.innerHTML=list.map((r,i)=>`<button class="ghost" data-sug="${i}" role="option" style="justify-content:flex-start;text-align:left;min-height:48px">${r.kind==='housenumber'?'📍':'🛣️'} ${esc(r.fulltext)}</button>`).join('')+(note?`<p class="note" style="margin:0">${esc(note)}</p>`:'')}
+function suggest(q){clearTimeout(sugT);S.a.pick=null;if(q.trim().length<4){SUG=[];showSug([]);return}
+ sugT=setTimeout(async()=>{const n=++sugN;try{const j=await getJSON(`${IGN}/geocodage/completion?text=${encodeURIComponent(q)}&type=StreetAddress&maximumResponses=6`);if(n!==sugN)return;SUG=(j.results||[]).filter(r=>r.kind==='housenumber'||r.kind==='street');showSug(SUG,SUG.length?'':'Aucune adresse trouvée. Vérifiez l\'orthographe.')}catch(e){if(n!==sugN)return;const pf=preFind(q);SUG=pf.map(p=>({fulltext:p.label,kind:'housenumber',pre:p}));showSug(SUG,pf.length?'':'Aperçu Claude : les suggestions IGN sont bloquées ici. Seules les adresses déjà analysées sont disponibles.')}},250)}
+const slopeOpt=p=>p==null?'15':p<=15?'15':p<=25?'25':p<=35?'35':p<=45?'45':'70';
+function applyAna(){const v=ANA.view;REAL={photo:v.photo,overlay:v.overlay,w:v.N,h:v.N,m:v.res,lo:v.lo,hi:v.hi,terrain:v.terrain,tree:v.tree,slope:v.slope,slope90:v.slope90,polys:v.polys,label:ANA.g.label,live:true};
+ S.a.real=true;S.a.lo=v.lo;S.a.hi=v.hi;S.a.area=v.hi;S.a.slope=slopeOpt(v.slope);const tr=v.tree/Math.max(1,v.tree+v.lo);S.a.trees=tr<.08?'none':tr<.3?'some':'many';S.a.auto=true;S.a.src='auto';S.a.manual=false;S.a.pts=[]}
+function slopeTxt(){const p=REAL.slope;if(p==null)return 'non mesurée';const w=p<=15?'faible':p<=25?'légère':p<=35?'marquée':'forte';return w+', environ '+p+' %'+(REAL.slope90!=null&&REAL.slope90>p+8?' (jusqu\'à '+REAL.slope90+' % par endroits)':'')}
+function parcelSvg(){const W=REAL.w,sc=W/400;return `<svg id="asvg" viewBox="0 0 ${W} ${W}" role="img" aria-label="Vue aérienne analysée. Touchez une parcelle pour l'ajouter ou la retirer"><image href="${REAL.overlay}" width="${W}" height="${W}"/>
+ ${(REAL.polys||[]).map(p=>`<g data-parcel="${p.idu}" style="cursor:pointer">${p.pts.map(r=>`<polygon points="${r.map(q=>q.join(',')).join(' ')}" fill="${p.sel?'none':'#fff'}" fill-opacity="${p.sel?0:.04}" stroke="${p.sel?'#ffe600':'#fff'}" stroke-width="${(p.sel?4:1.5)*sc}" ${p.sel?'':`stroke-dasharray="${6*sc} ${5*sc}"`} pointer-events="all"/>`).join('')}</g>`).join('')}
+ <path d="M${W-20-10/REAL.m} ${W-14} H${W-20}" stroke="#fff" stroke-width="${3*sc}"/><text x="${W-20-5/REAL.m}" y="${W-22}" text-anchor="middle" font-size="${14*sc}" fill="#fff" stroke="#000" stroke-width="${2*sc}" paint-order="stroke">10 m</text></svg>`}
+const Mx=()=>isReal()?REAL.m:0.16; // mètres par unité du dessin
+function polyArea(pts){const M=Mx();let a=0;for(let i=0;i<pts.length;i++){const[x1,y1]=pts[i],[x2,y2]=pts[(i+1)%pts.length];a+=x1*y2-x2*y1}return Math.abs(a/2)*M*M}
+function garden(over){
+ const pts=S.a.pts,poly=pts.map(p=>p.join(',')).join(' ');
+ if(isReal()){const W=REAL.w,H=REAL.h,sc=W/400;return `<svg id="gsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vue aérienne de votre jardin : touchez pour placer les coins de la pelouse"><image href="${over?REAL.overlay:REAL.photo}" width="${W}" height="${H}"/>${!over&&REAL.polys?REAL.polys.filter(p=>p.sel).map(p=>p.pts.map(r=>`<polygon points="${r.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#ffe600" stroke-width="${3*sc}" pointer-events="none"/>`).join('')).join(''):''}
+ ${!over&&pts.length>2?`<polygon points="${poly}" fill="#ff8a1f" fill-opacity=".35" stroke="#ff8a1f" stroke-width="${3*sc}"/>`:!over&&pts.length===2?`<polyline points="${poly}" stroke="#ff8a1f" stroke-width="${3*sc}" fill="none"/>`:''}
+ ${over?'':pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${6*sc}" fill="#fff" stroke="#ff8a1f" stroke-width="${3*sc}"/>`).join('')}
+ <path d="M${W-20-10/REAL.m} ${H-14} H${W-20}" stroke="#fff" stroke-width="4"/><text x="${W-20-5/REAL.m}" y="${H-22}" text-anchor="middle" font-size="18" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">10 m</text></svg>`}
+ const t=(x,y,r)=>`<circle cx="${x+3}" cy="${y+4}" r="${r}" fill="#000" opacity=".18"/><circle cx="${x}" cy="${y}" r="${r}" fill="#2d6e33"/><circle cx="${x-r/3}" cy="${y-r/3}" r="${r/2}" fill="#4a9a46"/>`;
+ return `<svg id="gsvg" viewBox="0 0 400 280" role="img" aria-label="Vue aérienne du jardin : touchez pour placer les coins de la pelouse">
+ <rect width="400" height="280" fill="#7a8f55"/>
+ <rect x="10" y="10" width="380" height="260" fill="#82b35a"/>
+ <path d="M10 10 H390 V270 H10Z" fill="none" stroke="#3f6b2c" stroke-width="10"/>
+ <rect x="150" y="10" width="130" height="80" fill="#b9573f"/><path d="M150 50 H280" stroke="#8e3f2d" stroke-width="3"/>
+ <rect x="160" y="90" width="110" height="34" fill="#d8cdb6"/>
+ <rect x="282" y="10" width="40" height="260" fill="#c8c2b5"/>
+ <rect x="40" y="200" width="70" height="40" rx="8" fill="#5bb7d9" stroke="#e8e3d8" stroke-width="5"/>
+ ${t(60,60,22)}${t(110,150,16)}${t(350,210,26)}${t(230,220,14)}
+ <text x="215" y="56" text-anchor="middle" font-size="13" fill="#fff" font-family="Outfit">Maison</text>
+ <text x="302" y="150" text-anchor="middle" font-size="11" fill="#555" transform="rotate(-90 302 150)">Allée</text>
+ ${pts.length>2?`<polygon points="${poly}" fill="#ff8a1f" fill-opacity=".35" stroke="#ff8a1f" stroke-width="3"/>`:pts.length===2?`<polyline points="${poly}" stroke="#ff8a1f" stroke-width="3" fill="none"/>`:''}
+ ${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#fff" stroke="#ff8a1f" stroke-width="3"/>`).join('')}
+ <path d="M330 262 H392" stroke="#fff" stroke-width="3"/><text x="361" y="256" text-anchor="middle" font-size="11" fill="#fff">10 m</text>
+ </svg>`;
+}
+
+// ---------- vues ----------
+function tabs(){
+ const t=S.mode==='vendeur'?[['home','Conseil client'],['formation','Formation'],['ref','Référencement']]:[['home','Accueil']];
+ $('tabs').innerHTML=t.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.view===k||(k==='home'&&['q','res'].includes(S.view))}">${l}</button>`).join('')+
+  `<button data-mode aria-pressed="${S.mode==='vendeur'}">${S.mode==='vendeur'?'Quitter le mode vendeur':'Espace vendeur'}</button>`;
+ $('storeLbl').textContent=STORES[S.store]+' · rayon jardin';
+}
+function vHome(){
+ const n=S.ref[S.store].length;
+ return `<section class="hero"><div><h1>Trouvons ensemble la tondeuse idéale pour votre jardin</h1>
+ <p>Robot, tondeuse poussée, autotractée ou autoportée : votre adresse et quelques questions en images, deux minutes, et vous repartez avec le type et les modèles qui conviennent vraiment à votre terrain, disponibles chez ${esc(STORES[S.store])}.</p>
+ <button class="pri cta" data-go="start">Commencer</button>
+ <p class="note">${n} modèles référencés dans ce magasin. Catalogue relevé sur les sites des enseignes le 21/12/2026, prix à valider.</p></div>
+ <div>${ill('trees','some').replace('viewBox','style="border-radius:24px" viewBox')}</div></section>`;
+}
+function vQ(){
+ const st=STEPS[S.step],a=S.a;
+ const prog=`<div class="prog" aria-label="Étape ${S.step+1} sur ${STEPS.length}">${STEPS.map((_,i)=>`<i class="${i<S.step?'on':i===S.step?'cur':''}"></i>`).join('')}</div>`;
+ let body='',ok=true;
+ if(st.k==='addr'){
+  ok=!!(a.auto||a.manual);
+  body=a.auto&&REAL&&REAL.live?`<div class="split"><div class="map">${parcelSvg()}</div><div class="panel"><p class="note" style="margin:0">Adresse trouvée : <b>${esc(REAL.label)}</b></p>
+  <div><span class="note">Pelouse à tondre</span><div class="big">${a.lo}–${a.hi} m²</div></div>
+  <p style="margin:0">Terrain au cadastre : <b>${REAL.terrain} m²</b> (${REAL.polys.filter(p=>p.sel).map(p=>esc(p.num)).join(' + ')})<br>Pente de la pelouse : <b>${slopeTxt()}</b><br>Arbres et haies : <b>environ ${REAL.tree} m²</b></p>
+  <p class="note" style="margin:0" id="parMsg">${REAL.offline?'Analyse enregistrée (aperçu hors connexion) : ajout de parcelles voisines indisponible ici.':'Votre terrain fait plusieurs parcelles ? Touchez les parcelles voisines (pointillés) pour les ajouter.'}</p>
+  <p class="note" style="margin:0">Orange : pelouse. Jaune pâle : pelouse à l'ombre. Vert : arbres et haies. Gris : allées, terrasse. Rouge : bâti.</p>
+  ${a.hi<20?`<p style="margin:0;color:#b4361c"><b>Presque pas de pelouse visible sur cette parcelle.</b> Ajoutez la parcelle du jardin si elle est à côté, ou indiquez votre surface.</p>`:`<p class="note" style="margin:0">On dimensionne sur ${a.hi} m², le haut de la fourchette.</p>`}
+  <div class="row">${a.hi<20?'':`<button class="pri" data-go="next">C'est bien ça</button>`}<button class="ghost" data-addr="fix">Corriger la surface</button><button class="ghost" data-addr="change">Changer d'adresse</button></div>
+  <p class="note">Données IGN ${REAL.offline?'(analyse enregistrée)':'en direct'} : cadastre, photo aérienne, infrarouge et relevé laser. La photo peut dater de 1 à 3 ans.</p></div></div>`
+  :a.auto?`<div class="split"><div class="map">${garden(true)}</div><div class="panel"><p class="note" style="margin:0">${esc(a.addr)}</p>
+  <div><span class="note">Pelouse à tondre</span><div class="big">${a.lo}–${a.hi} m²</div></div>
+  ${isReal()?`<p style="margin:0">Terrain au cadastre : <b>${REAL.terrain} m²</b><br>Pente détectée : <b>faible, environ 4 %</b><br>Arbres et haies : <b>environ 65 m²</b></p>
+  <p class="note" style="margin:0">En orange la pelouse, en jaune pâle la pelouse probable à l'ombre, en vert les arbres et haies, en gris les allées, en rouge la maison.</p>`
+  :`<p style="margin:0">Pente détectée : <b>faible, environ 12 %</b><br>Arbres : <b>3 arbres et une haie</b></p>`}
+  <p class="note" style="margin:0">On dimensionne sur ${a.hi} m², le haut de la fourchette.</p>
+  <div class="row"><button class="pri" data-go="next">C'est bien ça</button><button class="ghost" data-addr="fix">Corriger la surface</button><button class="ghost" data-addr="change">Changer d'adresse</button></div>
+  <p class="note">${isReal()?'Vue aérienne IGN réelle. La photo peut dater de 1 à 3 ans.':'Démo : pour cette adresse, jardin d\'exemple. Dans la version finale, chaque adresse aura sa vraie vue aérienne.'}</p></div></div>`
+  :`<div class="panel" style="max-width:640px"><label for="addrIn">Adresse</label><input id="addrIn" type="text" autocomplete="off" placeholder="Numéro, rue, commune" value="${esc(a.addr)}" style="width:100%;min-height:52px;border-radius:12px;border:2px solid var(--line);padding:8px 12px;background:var(--bg);color:var(--ink);font-size:18px" aria-autocomplete="list" aria-controls="addrList">
+  <div id="addrList" role="listbox" style="display:flex;flex-direction:column;gap:6px"></div>
+  <div class="row"><button class="pri" data-addr="go" id="addrGo">Analyser mon jardin</button><button class="ghost" data-addr="manual">Je connais ma surface</button></div>
+  <p class="note" id="addrMsg" aria-live="polite">Commencez à taper, puis choisissez votre adresse dans la liste. Elle sert uniquement à l'analyse et n'est pas conservée.</p></div>`;
+ }else if(st.k==='surface'){
+  ok=a.area>0;
+  body=`<div class="split"><div class="map">${garden()}</div>
+  <div class="panel"><p style="margin:0">Touchez les coins de votre pelouse sur la vue ${isReal()?'aérienne de votre jardin':'du jardin'}. La surface se calcule toute seule.</p>${a.addr?`<p class="note" style="margin:0">${esc(a.addr)} · <button class="ghost" data-addr="change" style="min-height:36px;padding:4px 10px;font-size:14px">Changer d'adresse</button></p>`:''}
+  <div class="big" id="areaOut">${a.area?a.area.toLocaleString('fr-FR')+' m²':'— m²'}</div>
+  <div class="row"><button class="ghost" data-pt="undo">Retirer un point</button><button class="ghost" data-pt="clear">Effacer</button></div>
+  <label for="areaIn">Ou saisissez la surface (m²)</label><input id="areaIn" type="number" min="50" max="10000" step="50" value="${a.area||''}" inputmode="numeric">
+  <div class="row">${[300,600,1000,2000].map(v=>`<button class="ghost" data-area="${v}">${v} m²</button>`).join('')}</div>
+  <p class="note">${isReal()?'Vue aérienne IGN réelle, contour jaune = votre terrain au cadastre.':'Jardin d\'exemple. Dans la version finale, la vraie vue aérienne de l\'adresse saisie.'}</p></div></div>`;
+ }else if(st.k==='budget'){
+  body=`<div class="panel" style="max-width:640px"><div class="big" id="budOut">${eur(a.budget)}</div>
+  <label for="budIn">Budget maximum</label><input id="budIn" type="range" min="100" max="6000" step="50" value="${a.budget}">
+  <div class="row">${(S.a.type==='robot'?[600,1000,1500,2500]:[300,600,1500,3000]).map(v=>`<button class="ghost" data-bud="${v}">${eur(v)}</button>`).join('')}</div>
+  <p class="note">On vous montre aussi un modèle un peu au-dessus s'il est nettement plus adapté.</p></div>`;
+ }else{
+  ok=a[st.k]!=null;
+  body=`<div class="opts">${st.o.map(([v,l,d])=>`<button class="opt" data-ans="${v}" aria-pressed="${a[st.k]===v}">${ill(st.k,v)}<b>${l}</b><span>${d}</span></button>`).join('')}</div>`;
+ }
+ return `${prog}<div class="q"><h2>${st.t}</h2>${st.s?`<p style="margin:0;color:var(--mute)">${st.s}</p>`:''}${body}</div>
+ <div class="nav"><button class="ghost" data-go="back">Retour</button><button class="pri" data-go="next" ${ok?'':'disabled style="opacity:.45"'}>${S.step===STEPS.length-1?(S.a.type==='classic'?'Voir ma tondeuse':S.a.type==='help'?'Voir la comparaison':'Voir mes robots'):'Suivant'}</button></div>`;
+}
+function recap(){
+ const a=S.a,lab=k=>{const st=SD.find(s=>s.k===k);return st.o?.find(o=>o[0]===a[k])?.[1]||''};
+ const txt=k=>k==='addr'?(a.auto?a.hi+' m² · pente '+({15:'faible',25:'légère',35:'marquée',45:'forte',70:'très forte'}[a.slope]||'?')+' · '+({none:'dégagé',some:'quelques arbres',many:'très arboré'}[a.trees]||''):'Surface dessinée'):k==='surface'?a.area+' m²':k==='budget'?eur(a.budget):k==='net'?'Réseau : '+lab(k):k==='wire'?(a.wire==='ok'?'Avec fil accepté':'Sans fil périphérique'):lab(k);
+ return `<div class="recap">${STEPS.map((st,i)=>`<button data-edit="${i}" title="Modifier">${esc(txt(st.k))} ✎</button>`).join('')}</div>`;
+}
+const CAT=[
+ {max:300,n:'Tondeuse poussée',w:'32 à 38 cm',pr:{elec:[100,250],bat:[200,450],thermo:[200,400]},def:'bat',ill:'push'},
+ {max:800,n:'Tondeuse autotractée',w:'42 à 46 cm',pr:{elec:[200,350],bat:[450,900],thermo:[300,700]},def:'bat',ill:'push'},
+ {max:1500,n:'Tondeuse autotractée grande largeur',w:'46 à 53 cm',pr:{bat:[600,1200],thermo:[500,1100]},def:'thermo',ill:'push'},
+ {max:4000,n:'Tondeuse autoportée',w:'80 à 100 cm',pr:{bat:[2500,4500],thermo:[1500,3500]},def:'thermo',ill:'ride'},
+ {max:1e9,n:'Tracteur tondeuse',w:'100 cm et plus',pr:{bat:[4000,7000],thermo:[2500,6000]},def:'thermo',ill:'ride'}];
+function classic(a){
+ const why=[],warn=[];let c=CAT.find(c=>a.area<=c.max);
+ if(+a.slope>=25&&c.n==='Tondeuse poussée'){c=CAT[1];why.push('Autotractée : plus facile dans la pente')}
+ if(+a.slope>=45&&c.ill==='ride'){warn.push('Autoportée déconseillée sur forte pente (risque de basculement) : voir autotractée à traction intégrale ou robot 4 roues motrices')}
+ let e=a.energy==='any'||!a.energy?c.def:a.energy;
+ if(e==='elec'&&!c.pr.elec){warn.push('Électrique filaire impossible à cette taille : câble trop long');e=c.def}
+ else if(e==='elec'&&a.area>500){warn.push('Au-delà de 500 m², le câble devient gênant : la batterie est plus confortable')}
+ const pr=c.pr[e];
+ why.push('Adaptée à '+a.area+' m² (coupe de '+c.w+')');
+ if(a.collect==='mulch')why.push('Choisir un modèle avec fonction mulching');
+ if(a.collect==='bag'&&c.ill==='ride')why.push('Bac de ramassage arrière conseillé');
+ if(a.budget<pr[0])warn.push('Budget en dessous des prix habituels ('+eur(pr[0])+' minimum)');
+ return {c,e,pr,why,warn};
+}
+function rideSvg(){return `<svg viewBox="0 0 200 110" aria-hidden="true"><rect width="200" height="110" fill="var(--sky)"/><path d="M0 86 Q100 80 200 86 V110 H0Z" fill="#5fae4b"/><rect x="40" y="56" width="110" height="22" rx="8" fill="#d34b2b"/><rect x="60" y="40" width="34" height="18" rx="6" fill="#222"/><path d="M118 56 L126 30 H136" stroke="#333" stroke-width="4" fill="none"/><circle cx="62" cy="82" r="14" fill="#1b1b1b"/><circle cx="136" cy="86" r="9" fill="#1b1b1b"/><rect x="30" y="76" width="120" height="6" fill="#555"/></svg>`}
+function cheapestRobot(){const R=results();const all=[...R.top,...R.more];return all.length?Math.min(...all.map(x=>x.p.p)):null}
+function vOrient(){
+ const a=S.a,k=classic(a),rob=cheapestRobot();
+ let rec='robot',why='Le robot tond tout seul plusieurs fois par semaine : gazon toujours net, zéro corvée.';
+ if(!rob){rec='classic';why='Aucun robot référencé ne convient à votre surface, votre pente ou votre budget.'}
+ else if(a.area>3000){rec='classic';why='Au-delà de 3 000 m², une autoportée reste plus rapide et plus rentable.'}
+ else if(a.budget<rob){rec='classic';why='Votre budget est sous le prix du premier robot adapté ('+eur(rob)+').'}
+ const card=(t,h,body,btn,on)=>`<div class="card" style="${on?'border:3px solid var(--acc)':''}">${on?'<b style="color:var(--acc)">Notre conseil</b>':''}<h3>${t}</h3>${h}${body}<button class="${on?'pri':'ghost'}" data-pick="${btn}">Continuer avec ${btn==='robot'?'un robot':'une tondeuse classique'}</button></div>`;
+ return `<h2>Robot ou tondeuse classique ?</h2>${timer()}${recap()}<p style="max-width:70ch">${esc(why)}</p><div class="grid2">
+ ${card('Robot tondeuse',ill('type','robot'),rob?`<p>À partir de <b>${eur(rob)}</b> dans ce magasin pour votre jardin. Filaire ou sans fil selon vos réponses aux questions suivantes.</p>`:'<p>Pas de modèle adapté dans ce magasin.</p>','robot',rec==='robot')}
+ ${card(esc(k.c.n),k.c.ill==='ride'?rideSvg():ill('type','classic'),`<p>Coupe de ${k.c.w}, environ <b>${eur(k.pr[0])} à ${eur(k.pr[1])}</b>. À passer soi-même une fois par semaine en saison.</p>`,'classic',rec==='classic')}
+ </div><div class="nav"><button class="ghost" data-go="restart">Nouveau client</button></div>`;
+}
+function vCRes(){
+ const a=S.a,k=classic(a),E={bat:'Batterie',thermo:'Thermique',elec:'Électrique filaire'};
+ return `<h2>La tondeuse faite pour votre jardin</h2>${timer()}${recap()}
+ <article class="prod top"><div>${k.c.ill==='ride'?rideSvg():ill('type','classic')}</div>
+ <div><p class="note" style="margin:0"><b style="color:var(--acc)">Type conseillé</b> · ${E[k.e]}</p><h3>${esc(k.c.n)} ${E[k.e].toLowerCase()}</h3>
+ <div class="chips">${k.why.map(w=>`<span>${esc(w)}</span>`).join('')}${k.warn.map(w=>`<span class="w">${esc(w)}</span>`).join('')}</div>
+ <p class="note" style="margin:10px 0 0">Les modèles du rayon s'afficheront ici une fois le catalogue des tondeuses classiques intégré.</p></div>
+ <div class="act"><div class="pr">${eur(k.pr[0])} à ${eur(k.pr[1])}</div><span class="note">Fourchette indicative, à valider avec le catalogue</span><button class="pri" data-call>Appeler un vendeur</button></div></article>
+ ${accPanel({n:k.c.n.toLowerCase()})}
+ <div class="nav"><button class="ghost" data-go="restart">Nouveau client</button><button class="ghost" data-pick="robot">Comparer avec un robot</button><span class="note" id="callMsg" aria-live="polite"></span></div>`;
+}
+function repSmall(p){const L=LEG[p.id]||{};return `<span title="Indice de réparabilité" style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-family:Inter,system-ui;font-weight:400;vertical-align:middle;margin-left:8px">Réparabilité ${L.rep!=null?`<b style="background:#1f6b3a;color:#fff;border-radius:5px;padding:1px 6px">${String(L.rep).replace('.',',')}/10</b>`:'<i>à renseigner</i>'}</span>`}
+const note20=s=>{const v=Math.round(Math.max(0,Math.min(100,s))/5*2)/2;return String(v).replace('.',',')};
+function legBlock(p){
+ const L=LEG[p.id]||{};
+ return `<div style="display:grid;gap:4px;font-size:14px">
+ <div>Technologie : ${NAV[p.nav]}${SENS[p.id]?' ('+[...SENS[p.id]].map(c=>({c:'caméra',l:'LiDAR',r:'RTK'})[c]).join(' + ')+')':''}${SUNSURE[p.id]?` <span class="note">${SUNSURE[p.id]}</span>`:''}</div>
+ <div>Coupe bordure : ${EDGE[p.id]===1?'oui':EDGE[p.id]===0?'non':'<span class="note">à renseigner</span>'}</div>
+ <div>Avis clients : ${RATE[p.id]?String(RATE[p.id][0]).replace('.',',')+'/5 ('+RATE[p.id][1]+' avis)':'<span class="note">à renseigner</span>'}</div><div>Surface conseillée : ${p.area} m²</div>
+ <div>Roues motrices : ${DRIVE[p.id]==='awd'?'toutes (AWD)':DRIVE[p.id]==='2'?'2 roues':'<span class="note">à renseigner</span>'}</div>
+ <div>Nombre de lames : ${L.blades?L.blades:'<span class="note">à renseigner</span>'}</div>
+ <div>${L.eco!=null?'Dont éco-participation '+eur(L.eco):'<span class="note">Éco-participation à renseigner</span>'}</div>
+ <div>Pièces détachées : ${L.pd?L.pd+' ans':'<span class="note">à renseigner</span>'}</div>
+ <div>Garantie légale de conformité : 2 ans</div>
+ <div>Garantie commerciale : ${L.gc?esc(L.gc):'<span class="note">à renseigner</span>'}</div></div>`;
+}
+function accPanel(p){
+ const robot=!!p.nav,a=S.a;
+ const must=robot?[
+  ['Lames de rechange '+p.b,'À changer toutes les 4 à 8 semaines en saison'],
+  ['Garage ou abri pour robot','Protège du soleil et de la pluie, prolonge la batterie'],
+  ...(+a.slope>=25?[['Roues crampons','Meilleure adhérence dans la pente']]:[]),
+  ...(p.nav==='fil'?[['Fil périphérique et cavaliers supplémentaires','Pour les zones en plus ou les réparations']]:[]),
+  ...((p.nav==='rtk'||p.nav==='rtkv')?[['Rallonge ou support d\'antenne','Pour placer l\'antenne en plein ciel']]:[])]
+ :[
+  ...(a.energy==='thermo'||!a.energy?[['Huile, bougie et filtre','Entretien de début de saison']]:[['Batterie supplémentaire','Pour tondre tout le jardin sans recharger']]),
+  ['Lame de rechange','Une lame bien affûtée évite d\'arracher l\'herbe'],
+  ...(a.collect==='mulch'?[['Kit mulching','Si le modèle ne l\'intègre pas']]:[]),
+  ['Housse de protection','Pour l\'hivernage']];
+ const V=S.svc[S.store];
+ const svc=robot?[...(V.inst.on?[['Installation du robot'+(V.inst.p?' · '+V.inst.p:''),'Pose, paramétrage des zones et mise en route par le SAV du magasin']]:[]),...(V.hiv.on?[['Mise en hivernage'+(V.hiv.p?' · '+V.hiv.p:''),'Nettoyage complet, check-up et mise à jour']]:[]),['Extension de garantie','Selon les offres de l\'enseigne']]
+  :[['Montage et mise en route','Si le magasin le propose'],['Extension de garantie','Selon les offres de l\'enseigne'],['Révision annuelle','Affûtage, vidange et réglages']];
+ const season=[['Coupe-bordures','Le complément du robot le long des murs et massifs'],['Taille-haie','Pour les haies détectées sur votre terrain'],['Souffleur ou aspirateur de feuilles','Pour l\'automne'],['Scarificateur','Pour aérer le gazon au printemps'],['Semences et engrais gazon','Pour regarnir les zones abîmées']];
+ const col=(t,l)=>`<div class="card"><h3>${t}</h3><ul>${l.map(([n,d])=>`<li><b>${esc(n)}</b><br><span class="note">${esc(d)}</span></li>`).join('')}</ul></div>`;
+ return `<section style="margin:4px 0 10px"><h3 style="margin:0 0 10px">Pour compléter votre ${esc(p.n||'tondeuse')}</h3><div class="grid2">${col('Accessoires conseillés',must)}${col('Services',svc)}${col('Pour les autres saisons',season)}</div><p class="note">Exemples de catégories. Les produits, prix et offres réels viendront du catalogue de l'enseigne.</p></section>`;
+}
+function timer(){if(!S.t0)return '';const t=Math.round((Date.now()-S.t0)/1000);return `<p class="note" style="margin:6px 0 0">Parcours terminé en ${t<60?t+' s':Math.floor(t/60)+' min '+String(t%60).padStart(2,'0')+' s'} · objectif 2 min</p>`}
+function vRes(){
+ const R=results(),r=R.top,v=S.mode==='vendeur';
+ const tie=r.length>1&&r[0].s-r[r.length-1].s<=5;
+ const brands=[...new Set([...R.top,...R.more].map(x=>x.p.b))];
+ const PR=[['easy','L\'installation la plus simple'],['neat','Une tonte en lignes droites'],['brand','Une marque précise']];
+ const refine=(tie&&!S.a.prio)||S.refine?`<div class="card" style="margin:0 0 16px;border:3px dashed var(--acc)"><h3>${tie&&!S.a.prio?'Plusieurs robots sont presque à égalité. Une question de plus pour départager :':'Affiner ma recommandation'}</h3><p style="margin:0">Qu'est-ce qui compte le plus pour vous ?</p>
+ <div class="row">${PR.map(([k,l])=>`<button class="${S.a.prio===k?'pri':'ghost'}" data-prio="${k}">${l}</button>`).join('')}</div>
+ ${S.a.prio==='brand'?`<div class="row">${brands.map(b=>`<button class="${S.a.brand===b?'pri':'ghost'}" data-brand="${esc(b)}">${esc(b)}</button>`).join('')}</div>`:''}</div>`:`<p style="margin:0 0 14px"><button class="ghost" data-refine>Affiner ma recommandation</button>${S.a.prio?` <span class="note">Priorité : ${PR.find(x=>x[0]===S.a.prio)[1]}${S.a.brand&&S.a.prio==='brand'?' ('+esc(S.a.brand)+')':''}</span>`:''}</p>`;
+ const qr=`<svg viewBox="0 0 7 7" aria-hidden="true"><rect width="7" height="7" fill="#fff"/><path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0z" fill="#13241a"/><path d="M1 1h1v1H1zM5 1h1v1H5zM1 5h1v1H1z" fill="#fff"/><path d="M4 4h1v1H4zM6 5h1v2H6zM5 6h1v1H5z" fill="#13241a"/></svg>`;
+ const list=r.length?r.map((x,i)=>{const p=x.p;return `<article class="prod ${i===0?'top':''}">
+  <div>${botBig(p.col)}</div>
+  <div><p class="note" style="margin:0">${i===0?'<b style="color:var(--acc)">Notre conseil n°1</b> · ':''}<b style="color:${x.stk?'var(--g)':'#b85c00'}">${x.stk?'En rayon dans ce magasin':'Sur commande, retrait en magasin'}</b> · ${esc(p.b)} · ${NAV[p.nav]}</p><h3>${esc(p.n)}</h3>
+  <div style="display:flex;align-items:center;gap:12px;margin:6px 0"><span style="font-family:Outfit;font-size:30px;font-weight:800;color:var(--g)">${note20(x.s)}<span style="font-size:18px">/20</span></span><span class="note" style="line-height:1.2">Compatibilité avec<br>votre jardin</span></div><div class="bar" title="Compatibilité"><i style="width:${Math.min(100,x.s)}%"></i></div>
+  <div class="chips">${x.why.map(w=>`<span>${esc(w)}</span>`).join('')}${x.warn.map(w=>`<span class="w">${esc(w)}</span>`).join('')}</div>
+  ${v?`<p class="note" style="margin:8px 0 0">Fiche vendeur : surface conseillée ${p.area} m² · pente maximum conseillée ${p.slope} % · délimitation par câble : ${p.nav==='fil'?'oui':'non'} · système de tonte : ${mow(p)==='aleatoire'?'aléatoire':'lignes droites'} · ${p.zones>=10?'multi-zones':p.zones+' zone(s)'} · réf. ${esc(STORES[S.store])} ${p.id}${p.chk?' · <b>À vérifier :</b> '+esc(p.chk):''}</p>`:''}${p.mp&&p.mp[S.store]?'<p class="note" style="margin:6px 0 0">Vendu par un partenaire de la place de marché</p>':''}</div>
+  ${S.promo[S.store][p.id]?`<p style="margin:10px 0 0;display:inline-block;background:var(--acc);color:#1d1305;border-radius:10px;padding:6px 12px;font-weight:600">Offre en cours · ${esc(S.promo[S.store][p.id])}</p>`:''}
+  <div class="act"><div class="pr">${eur(p.p)}${repSmall(p)}</div>${legBlock(p)}
+   <div style="background:var(--g2);border-radius:12px;padding:8px 10px"><span class="note">Votre référence ${esc(STORES[S.store])}</span><div style="font-family:Outfit;font-size:26px;font-weight:700;letter-spacing:.04em">${refOf(p,S.store)||'à relier'}</div><span class="note">${refOf(p,S.store)?(x.stk?'Montrez-la au vendeur ou trouvez-la en rayon':'Montrez-la en caisse ou au vendeur pour commander'):'Référence Castorama à relier au catalogue'}</span></div>
+   <div class="qr">${qr}<span>Scannez pour garder la fiche sur votre téléphone</span></div>
+   <button class="pri" data-call>Appeler un vendeur</button><button class="ghost" data-acc="${p.id}">Accessoires et services</button></div></article>${S.acc===p.id?accPanel(p):''}`}).join('')
+ :`<div class="empty"><h3>Aucun modèle référencé ne correspond</h3><p>Essayez d'élargir le budget ou d'accepter la pose d'un fil, ou demandez conseil à un vendeur : il peut commander un modèle hors rayon.</p></div>`;
+ return `<h2>Les robots faits pour votre jardin</h2>${timer()}${recap()}${refine}${R.over?`<div class="card" style="margin:0 0 16px;border:3px solid #d9822b;background:#fff4e6"><h3 style="margin:0 0 6px">Attention : votre pelouse dépasse la capacité des robots proposés ici</h3><p style="margin:0">Votre pelouse fait environ <b>${R.over.need.toLocaleString('fr-FR')} m²</b>. Le robot qui en tond le plus dans ce magasin va jusqu'à <b>${R.over.max.toLocaleString('fr-FR')} m² maximum</b>. Il ne couvrira pas tout : prévoyez deux robots, ou une tondeuse autoportée pour le reste. Parlez-en à un vendeur.</p></div>`:''}<div class="res">${list}</div>
+ ${R.more.length?`<h3 style="margin:26px 0 10px">Autres modèles compatibles</h3><div class="scroll"><table><thead><tr><th>Modèle</th><th>Compatibilité</th><th>Prix</th><th>À noter</th></tr></thead><tbody>${R.more.map(x=>`<tr><td><b>${esc(x.p.n)}</b><br><span class="note">${NAV[x.p.nav]} · ${x.stk?'En rayon':'Sur commande'}</span></td><td><b>${note20(x.s)}/20</b></td><td>${eur(x.p.p)}</td><td>${esc(x.warn.join(' · ')||'Convient aussi')}</td></tr>`).join('')}</tbody></table></div>`:''}
+ ${v&&R.out.length?`<details style="margin-top:22px"><summary style="cursor:pointer;min-height:44px;font-family:Outfit;font-size:20px">Pourquoi pas ce modèle ? (${R.out.length} écartés)</summary><div class="scroll"><table><thead><tr><th>Modèle</th><th>Prix</th><th>Raison</th></tr></thead><tbody>${R.out.map(x=>`<tr><td><b>${esc(x.p.n)}</b></td><td>${eur(x.p.p)}</td><td>${esc(x.out)}</td></tr>`).join('')}</tbody></table></div></details>`:''}
+ <div class="nav"><button class="ghost" data-go="restart">Nouveau client</button><span class="note" id="callMsg" aria-live="polite"></span></div>`;
+}
+function vForm(){
+ const c=[
+ ['Les quatre façons de guider un robot',`<ul><li><b>Fil périphérique</b> : un câble posé ou enterré délimite la pelouse. Très fiable, insensible aux arbres, mais pose longue et modifications pénibles.</li><li><b>RTK (satellite)</b> : positionnement GPS corrigé au centimètre par une antenne au jardin ou par le réseau 4G (NRTK). Pas de fil, zones dessinées dans l'appli. Il faut voir le ciel.</li><li><b>Vision</b> : caméras et IA reconnaissent le gazon. Pas d'antenne, mais dépend de la lumière et de bordures nettes.</li><li><b>LiDAR</b> : un laser cartographie le jardin en 3D (Mova, Ecovacs, Navimow i210, Sunseeker S4). Ni fil ni antenne, et fonctionne sous les arbres.</li></ul>`],
+ ['Les questions qui font la vente',`<ul><li>Surface réelle de pelouse, pas du terrain entier.</li><li>Arbres, haies hautes, murs : où le ciel est-il masqué ?</li><li>La pente la plus forte, pas la moyenne.</li><li>Nombre de zones et largeur des passages.</li><li>Réseau 4G au fond du jardin.</li><li>Qui installe : le client, ou un service de pose ?</li></ul>`],
+ ['Bien dimensionner',`<p>Prenez une marge d'au moins 10 à 20 % sur la surface annoncée par le fabricant : les données sont mesurées dans des conditions idéales. Une pente forte ou beaucoup de zones réduisent encore la capacité réelle.</p>`],
+ ['Pente en pourcentage',`<p>100 % correspond à 45°. Une pente de 35 % monte de 35 cm sur 1 m. Au-delà de 45 %, orientez vers des modèles à transmission intégrale.</p>`]
+ ];
+ return `<h2>Formation vendeur</h2><p class="note">Contenu de départ, à enrichir avec les fiches des marques.</p><div class="grid2" style="margin-top:14px">${c.map(([t,b])=>`<div class="card"><h3>${t}</h3>${b}</div>`).join('')}</div>`;
+}
+function vRef(){
+ const cell=(k,p)=>p.s[k]?`<td class="c"><input type="checkbox" id="ref-${k}-${p.id}" data-ref="${k}|${p.id}" ${S.ref[k].includes(p.id)?'checked':''} aria-label="${esc(p.n)} référencé chez ${STORES[k]}"> <label style="font-size:13px"><input type="checkbox" id="stk-${k}-${p.id}" data-stock="${k}|${p.id}" ${S.stock[k].includes(p.id)?'checked':''} style="width:18px;height:18px"> en stock</label><br><span class="note">${eur(p.s[k])}${p.mp&&p.mp[k]?' · partenaire':''}</span><br><input type="text" id="promo-${k}-${p.id}" data-promo="${k}|${p.id}" value="${esc(S.promo[k][p.id]||'')}" placeholder="Offre en cours" aria-label="Offre en cours pour ${esc(p.n)} chez ${STORES[k]}" style="width:100%;min-width:120px;min-height:36px;border-radius:8px;border:1px solid var(--line);padding:4px 8px;background:var(--bg);color:var(--ink);font-size:14px"></td>`:'<td class="c note">Absent</td>';
+ const V=S.svc[S.store];
+ const sv=(k,l)=>`<label style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="checkbox" id="svc-${k}" data-svc="${k}" ${V[k].on?'checked':''}> <b>${l}</b> <input type="text" id="svcp-${k}" data-svcp="${k}" value="${esc(V[k].p)}" placeholder="Prix" aria-label="Prix ${l}" style="width:160px;min-height:40px;border-radius:8px;border:1px solid var(--line);padding:4px 8px;background:var(--bg);color:var(--ink);font-size:15px"></label>`;
+ return `<div class="card" style="margin-bottom:18px"><h3>Services de ce magasin (${STORES[S.store]})</h3><p class="note" style="margin:0">Chaque magasin coche les services que son SAV est formé à proposer. Seuls ceux-là apparaissent au client.</p>${sv('inst','Installation du robot')}${sv('hiv','Mise en hivernage')}</div>
+ <h2>Référencement par enseigne</h2><p class="note">Première case : le modèle est référencé par la centrale (il peut être commandé). Case « en stock » : il est en rayon dans ce magasin. Le champ « Offre en cours » met en avant une promotion sur l'écran de résultats. La tablette propose d'abord ce qui est en rayon, puis complète avec les modèles sur commande. Le stock est simulé ici ; la version finale le lira dans le système de l'enseigne. Par défaut, seuls les modèles vendus directement par l'enseigne sont cochés ; ceux de sa place de marché sont décochés. Dans la version finale, ce réglage se fait à distance depuis un espace d'administration.</p>
+ <div class="row" style="margin:12px 0">${Object.entries(STORES).map(([k,l])=>`<button data-store="${k}" class="${S.store===k?'pri':'ghost'}">Cette tablette : ${l}</button>`).join('')}</div>
+ <div class="scroll"><table><thead><tr><th>Modèle</th><th>Guidage</th>${Object.values(STORES).map(l=>`<th class="c">${l}</th>`).join('')}</tr></thead><tbody>
+ ${P.map(p=>`<tr><td><b>${esc(p.n)}</b><br><span class="note">${p.area} m² · ${p.slope} %${p.chk?' · à vérifier':''}</span></td><td>${NAV[p.nav]}</td>${Object.keys(STORES).map(k=>cell(k,p)).join('')}</tr>`).join('')}
+ </tbody></table></div><p class="note">Relevé du 21/12/2026 sur leroymerlin.fr et castorama.fr (première page de résultats chez Castorama). Husqvarna, Ecovacs et Sunseeker n'y apparaissaient pas en vente directe chez Castorama.</p>`;
+}
+function render(){
+ STEPS=path();if(S.step>=STEPS.length)S.step=STEPS.length-1;
+ tabs();
+ $('app').innerHTML=S.view==='q'?vQ():S.view==='res'?vRes():S.view==='cres'?vCRes():S.view==='orient'?vOrient():S.view==='formation'?vForm():S.view==='ref'?vRef():vHome();
+}
+function setArea(n){S.a.area=Math.max(0,Math.round(n));const o=$('areaOut');if(o)o.textContent=S.a.area?S.a.area.toLocaleString('fr-FR')+' m²':'— m²';const b=document.querySelector('[data-go=next]');if(b){b.disabled=!S.a.area;b.style.opacity=S.a.area?'':'.45'}}
+
+// ---------- événements ----------
+document.addEventListener('click',e=>{
+ const pg=e.target.closest('[data-parcel]');if(pg&&ANA&&!ANA.busy){const id=pg.dataset.parcel;if(ANA.sel.has(id)){if(ANA.sel.size>1)ANA.sel.delete(id)}else ANA.sel.add(id);ANA.busy=true;const pm=$('parMsg');analyseSel(m=>{if(pm)pm.textContent=m}).then(()=>{ANA.busy=false;applyAna();render()}).catch(()=>{ANA.busy=false;if(pm)pm.textContent='Recalcul impossible, réessayez.'});return}
+ const t=e.target.closest('button,input[type=checkbox],svg#gsvg');if(!t)return;const d=t.dataset;
+ if(t.id==='gsvg'){const pt=t.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(t.getScreenCTM().inverse());S.a.pts.push([Math.round(q.x),Math.round(q.y)]);S.a.src='drawn';if(S.a.pts.length>2)S.a.area=Math.round(polyArea(S.a.pts));render();return}
+ if(d.tab){S.view=d.tab;render();return}
+ if('mode' in d){S.mode=S.mode==='vendeur'?'client':'vendeur';if(S.mode==='client'&&['formation','ref'].includes(S.view))S.view='home';render();return}
+ if(d.go==='start'){S.view='q';S.step=0;S.refine=false;S.acc=null;S.t0=Date.now()}
+ if(d.go==='next'){if(S.step<STEPS.length-1)S.step++;else S.view=endView()}
+ if(d.go==='back'){if(S.step>0)S.step--;else S.view='home'}
+ if(d.go==='restart'){const ref=S.ref,stock=S.stock,promo=S.promo,svc=S.svc,store=S.store,mode=S.mode;S=JSON.parse(JSON.stringify(DEF));Object.assign(S,{ref,stock,promo,svc,store,mode})}
+ if(d.pick){S.a.type=d.pick;STEPS=path();const i=STEPS.findIndex(st=>!done(st.k));S.view=i<0?endView():'q';S.step=i<0?0:i;render();window.scrollTo({top:0});return}
+ if(d.ans){S.a[STEPS[S.step].k]=d.ans;STEPS=path();render();setTimeout(()=>{if(S.view==='q'&&S.step<STEPS.length-1){S.step++;render()}},250);return}
+ if('sug' in d){const r=SUG[+d.sug];const inp=$('addrIn');if(!r)return;if(r.kind!=='housenumber'){inp.value=r.fulltext;inp.focus();inp.setSelectionRange(0,0);showSug([],'Ajoutez votre numéro devant le nom de la rue.');return}
+  inp.value=r.fulltext;S.a.pick=r.fulltext;showSug([]);$('addrGo').click();return}
+ if(d.addr==='go'){const v=($('addrIn')||{}).value||'';const msg=$('addrMsg');if(!v.trim()){msg.textContent='Tapez une adresse pour lancer l\'analyse.';return}
+  if(S.a.pick!==v&&!preFind(v).length){msg.textContent='Choisissez votre adresse dans la liste, pour être sûr de la bonne commune.';suggest(v);return}S.a.addr=v.trim();t.disabled=true;
+  analyseAddress(S.a.addr,m=>{t.textContent=m}).then(()=>{applyAna();render()}).catch(err=>{t.disabled=false;t.textContent='Analyser mon jardin';
+   const pf=preFind(v);if(pf.length){REAL=Object.assign({},pf[0],{live:true,offline:true});ANA=null;S.a.real=true;S.a.lo=REAL.lo;S.a.hi=REAL.hi;S.a.area=REAL.hi;S.a.slope=slopeOpt(REAL.slope);const tr=REAL.tree/Math.max(1,REAL.tree+REAL.lo);S.a.trees=tr<.08?'none':tr<.3?'some':'many';S.a.auto=true;S.a.src='auto';S.a.manual=false;S.a.pts=[];render();return}
+   if(false){S.a.pts=[];S.a.real=true;S.a.lo=REAL.lo;S.a.hi=REAL.hi;S.a.area=REAL.hi;S.a.slope='15';S.a.trees='some';S.a.auto=true;S.a.src='auto';S.a.manual=false;render();return}
+   msg.textContent=/^numero:/.test(err.message)?'Numéro introuvable. L\'IGN ne connaît que « '+err.message.slice(7)+' ». Vérifiez le numéro et la commune.':/^grand:/.test(err.message)?'Cette parcelle fait '+(+err.message.slice(6)).toLocaleString('fr-FR')+' m² : ce n\'est pas un jardin de particulier. Vérifiez l\'adresse.':/introuvable|parcelle/.test(err.message)?'Adresse ou parcelle introuvable. Vérifiez le numéro et la commune, ou dessinez votre pelouse.':'Aperçu Claude : la connexion à l\'IGN est bloquée ici (limite de l\'aperçu, pas de la tablette). Utilisez le lien de démo.'});return}
+ if(d.addr==='change'){if(REAL&&REAL.live)REAL.live=false;S.a.auto=false;S.a.manual=false;S.a.real=false;S.a.pts=[];S.a.area=0;S.a.trees=null;S.a.slope=null;STEPS=path();S.step=STEPS.findIndex(x=>x.k==='addr');render();setTimeout(()=>{const i=$('addrIn');if(i&&i.select)i.select()},50);return}
+ if(d.addr==='fix'||d.addr==='manual'){S.a.auto=false;S.a.manual=true;S.a.pts=[];S.a.area=0;S.a.trees=null;S.a.slope=null;STEPS=path();S.step++;render();return}
+ if(d.pt==='undo'){S.a.pts.pop();S.a.area=S.a.pts.length>2?Math.round(polyArea(S.a.pts)):0}
+ if(d.pt==='clear'){S.a.pts=[];S.a.area=0}
+ if(d.area){S.a.pts=[];S.a.area=+d.area;S.a.src='typed'}
+ if(d.bud)S.a.budget=+d.bud;
+ if(d.prio){S.a.prio=d.prio;if(d.prio!=='brand'){S.a.brand=null;S.refine=false}else S.refine=true;render();return}
+ if(d.brand){S.a.brand=d.brand;S.refine=false;render();return}
+ if(d.svc){S.svc[S.store][d.svc].on=t.checked;return}
+ if(d.acc){S.acc=S.acc===d.acc?null:d.acc;render();return}
+ if('refine' in d){S.refine=true;render();return}
+ if(d.edit){S.view='q';S.step=+d.edit}
+ if(d.store)S.store=d.store;
+ if(d.ref){const[k,id]=d.ref.split('|'),l=S.ref[k];S.ref[k]=t.checked?[...l,id]:l.filter(x=>x!==id);if(!t.checked){S.stock[k]=S.stock[k].filter(x=>x!==id);const c=$('stk-'+k+'-'+id);if(c)c.checked=false}return}
+ if(d.stock){const[k,id]=d.stock.split('|'),l=S.stock[k];S.stock[k]=t.checked?[...l,id]:l.filter(x=>x!==id);if(t.checked&&!S.ref[k].includes(id)){S.ref[k].push(id);const c=$('ref-'+k+'-'+id);if(c)c.checked=true}return}
+ if('call' in d){const m=$('callMsg');if(m)m.textContent='Un vendeur du rayon jardin a été prévenu (simulation).';return}
+ render();window.scrollTo({top:0});
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='addrIn'){suggest(e.target.value);return}
+ const sp=e.target.dataset&&e.target.dataset.svcp;if(sp){S.svc[S.store][sp].p=e.target.value;return}
+ const pr=e.target.dataset&&e.target.dataset.promo;if(pr){const[k,id]=pr.split('|');const v=e.target.value.trim();if(v)S.promo[k][id]=v;else delete S.promo[k][id];return}
+ if(e.target.id==='areaIn'){S.a.pts=[];S.a.src='typed';setArea(+e.target.value||0);const svg=$('gsvg');if(svg)svg.outerHTML=garden()}
+ if(e.target.id==='budIn'){S.a.budget=+e.target.value;$('budOut').textContent=eur(S.a.budget)}
+});
+function start(d){S=Object.assign(JSON.parse(JSON.stringify(DEF)),d&&d.a?d:{});render()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
